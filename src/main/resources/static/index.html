@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spring Security JWT API</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="bg-glow" aria-hidden="true"></div>
+
+<div class="container">
+    <header class="hero">
+        <div class="hero-top">
+            <span class="brand-badge">Spring Boot · Security · JWT</span>
+            <span id="status-pill" class="status-pill status-loading">
+                <span class="status-dot"></span>
+                <span id="status-text">Verificando estado...</span>
+            </span>
+        </div>
+
+        <h1>Spring Security JWT API</h1>
+        <p class="hero-subtitle">
+            Servicio REST para registro, autenticación sin estado mediante JSON Web Tokens y consulta segura de perfiles de usuario.
+        </p>
+
+        <div class="hero-meta">
+            <span>Versión: <strong id="api-version">1.1.0</strong></span>
+            <span>Última comprobación: <strong id="api-timestamp">—</strong></span>
+        </div>
+
+        <div class="hero-actions">
+            <a class="btn btn-primary" href="/swagger-ui/index.html">Abrir Swagger UI</a>
+            <a class="btn btn-secondary" href="/api/status" target="_blank" rel="noopener noreferrer">Ver JSON de Estado</a>
+        </div>
+    </header>
+
+    <section class="grid-endpoints" aria-label="Resumen de endpoints">
+        <article class="card">
+            <div class="card-header">
+                <h2>Endpoints Públicos</h2>
+                <span class="tag tag-public">Sin token</span>
+            </div>
+            <ul class="endpoint-list">
+                <li>
+                    <span class="method method-get">GET</span>
+                    <div>
+                        <code>/api/status</code>
+                        <p>Estado del servicio, versión y catálogo de rutas.</p>
+                    </div>
+                </li>
+                <li>
+                    <span class="method method-post">POST</span>
+                    <div>
+                        <code>/auth/signup</code>
+                        <p>Registra un nuevo usuario con validación de campos.</p>
+                    </div>
+                </li>
+                <li>
+                    <span class="method method-post">POST</span>
+                    <div>
+                        <code>/auth/login</code>
+                        <p>Autentica credenciales y emite un token JWT Bearer.</p>
+                    </div>
+                </li>
+            </ul>
+        </article>
+
+        <article class="card">
+            <div class="card-header">
+                <h2>Endpoints Protegidos (JWT)</h2>
+                <span class="tag tag-protected">Bearer Token</span>
+            </div>
+            <ul class="endpoint-list">
+                <li>
+                    <span class="method method-get">GET</span>
+                    <div>
+                        <code>/users/me</code>
+                        <p>Devuelve el perfil seguro del usuario autenticado.</p>
+                    </div>
+                </li>
+                <li>
+                    <span class="method method-get">GET</span>
+                    <div>
+                        <code>/users</code>
+                        <p>Lista los usuarios registrados sin exponer contraseñas.</p>
+                    </div>
+                </li>
+                <li>
+                    <span class="method method-get">GET</span>
+                    <div>
+                        <code>/users/count</code>
+                        <p>Consulta el número total de usuarios en la base de datos.</p>
+                    </div>
+                </li>
+            </ul>
+        </article>
+    </section>
+
+    <section class="card console-card" aria-label="Consola rápida JWT">
+        <div class="console-header">
+            <div>
+                <h2>Consola rápida JWT</h2>
+                <p class="console-subtitle">Prueba los endpoints directamente desde este portal.</p>
+            </div>
+            <div class="token-status">
+                <span id="token-badge" class="token-badge token-empty">Sin sesión activa</span>
+                <button id="clear-token-btn" type="button" class="btn btn-ghost" hidden>Limpiar token</button>
+            </div>
+        </div>
+
+        <div class="tabs" role="tablist">
+            <button type="button" class="tab-btn active" data-tab="signup" role="tab" aria-selected="true">Registro</button>
+            <button type="button" class="tab-btn" data-tab="login" role="tab" aria-selected="false">Iniciar sesión</button>
+            <button type="button" class="tab-btn" data-tab="protected" role="tab" aria-selected="false">Rutas protegidas</button>
+        </div>
+
+        <div class="console-body">
+            <div class="tab-panels">
+                <form id="signup-form" class="tab-panel active" data-panel="signup">
+                    <div class="field">
+                        <label for="signup-name">Nombre completo</label>
+                        <input id="signup-name" name="fullName" type="text" placeholder="Ej. Ana García" required minlength="2">
+                    </div>
+                    <div class="field">
+                        <label for="signup-email">Correo electrónico</label>
+                        <input id="signup-email" name="email" type="email" placeholder="usuario@ejemplo.com" required>
+                    </div>
+                    <div class="field">
+                        <label for="signup-password">Contraseña</label>
+                        <input id="signup-password" name="password" type="password" placeholder="Mínimo 6 caracteres" required minlength="6">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Registrar usuario</button>
+                </form>
+
+                <form id="login-form" class="tab-panel" data-panel="login">
+                    <div class="field">
+                        <label for="login-email">Correo electrónico</label>
+                        <input id="login-email" name="email" type="email" placeholder="usuario@ejemplo.com" required>
+                    </div>
+                    <div class="field">
+                        <label for="login-password">Contraseña</label>
+                        <input id="login-password" name="password" type="password" placeholder="Tu contraseña" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Iniciar sesión y guardar JWT</button>
+                </form>
+
+                <div id="protected-panel" class="tab-panel" data-panel="protected">
+                    <p class="protected-hint">
+                        Estas peticiones envían automáticamente el encabezado <code>Authorization: Bearer &lt;token&gt;</code> si iniciaste sesión.
+                    </p>
+                    <div class="protected-actions">
+                        <button type="button" class="btn btn-secondary protected-btn" data-endpoint="/users/me">GET /users/me</button>
+                        <button type="button" class="btn btn-secondary protected-btn" data-endpoint="/users">GET /users</button>
+                        <button type="button" class="btn btn-secondary protected-btn" data-endpoint="/users/count">GET /users/count</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="response-viewer">
+                <div class="response-bar">
+                    <span>Respuesta JSON</span>
+                    <span id="response-status" class="http-status">—</span>
+                </div>
+                <pre id="response-output"><code>{
+  "info": "Selecciona una acción para ver la respuesta de la API."
+}</code></pre>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>

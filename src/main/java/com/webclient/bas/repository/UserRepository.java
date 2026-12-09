@@ -10,5 +10,7 @@ import java.util.Optional;
 public interface UserRepository extends JpaRepository<User, Integer> {
     // Paso 5: Método para buscar y retornar el usuario por su email
     Optional<User> findByEmail(String email);
+
+    boolean existsByEmail(String email);
 }
 

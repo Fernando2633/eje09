@@ -29,9 +29,13 @@ public class SecurityConfiguration {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        // Rutas públicas (inicio, autenticación, errores y documentación Swagger)
+                        // Rutas públicas (inicio, recursos estáticos, autenticación, errores y documentación Swagger)
                         .requestMatchers(
                                 "/",
+                                "/index.html",
+                                "/styles.css",
+                                "/app.js",
+                                "/api/status",
                                 "/auth/**",
                                 "/error",
                                 "/v3/api-docs/**",
